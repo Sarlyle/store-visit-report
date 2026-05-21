@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Store Visit">
+<title>Suntory Store Visit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1B3A6B;
+  --navy-light: #2A5299;
+  --gold: #C9962B;
+  --gold-light: #F0BC4A;
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --surface2: #F7F8FB;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.13);
+  --text: #0F1923;
+  --text2: #5A6470;
+  --text3: #9AA0A8;
+  --green: #1E7E45;
+  --green-bg: #E8F5ED;
+  --red: #C0392B;
+  --red-bg: #FDEEEC;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); }
+
+/* HEADER */
+.app-header {
+  background: var(--navy);
+  padding: calc(var(--safe-top) + 14px) 18px 14px;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.22);
+}
+.header-eyebrow { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #7A9CC0; margin-bottom: 2px; }
+.header-title { font-size: 20px; font-weight: 600; color: #fff; }
+.header-store { font-size: 12px; color: var(--gold-light); margin-top: 2px; min-height: 16px; }
+.progress-wrap { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+.progress-track { flex: 1; height: 3px; background: rgba(255,255,255,.15); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--gold-light); border-radius: 2px; transition: width .4s ease; }
+.progress-label { font-size: 11px; color: rgba(255,255,255,.5); font-family: 'DM Mono', monospace; white-space: nowrap; }
+
+/* BODY */
+.body { padding: 12px 12px calc(var(--safe-bottom) + 100px); max-width: 520px; margin: 0 auto; }
+
+/* ACCORDION */
+.section { margin-bottom: 8px; border-radius: var(--radius); background: var(--surface); overflow: hidden; border: 1px solid var(--border); }
+.sec-btn {
+  width: 100%; text-align: left; padding: 14px 16px;
+  background: none; border: none; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  transition: background .15s;
+}
+.sec-btn:active { background: var(--surface2); }
+.sec-btn.open { background: var(--navy); }
+.sec-icon { font-size: 16px; width: 24px; text-align: center; flex-shrink: 0; }
+.sec-label { flex: 1; font-size: 15px; font-weight: 500; color: var(--text); }
+.sec-btn.open .sec-label { color: #fff; }
+.sec-badge { font-size: 11px; font-family: 'DM Mono', monospace; background: rgba(255,255,255,.12); color: rgba(255,255,255,.7); padding: 2px 7px; border-radius: 20px; display: none; }
+.sec-btn.open .sec-badge { display: inline-block; }
+.sec-caret { font-size: 10px; color: var(--text3); margin-left: 4px; transition: transform .2s; }
+.sec-btn.open .sec-caret { color: rgba(255,255,255,.5); transform: rotate(180deg); }
+.sec-body { padding: 14px 16px 18px; border-top: 1px solid var(--border); }
+
+/* FIELDS */
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+.field-label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text2); margin-bottom: 5px; }
+.field-hint { font-size: 12px; color: var(--text3); font-style: italic; margin-bottom: 6px; line-height: 1.45; }
+input[type=text], input[type=date], input[type=time], input[type=number], textarea, select {
+  width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border2); background: var(--surface);
+  color: var(--text); font-size: 15px; font-family: 'DM Sans', sans-serif;
+  appearance: none; -webkit-appearance: none;
+  transition: border-color .15s;
+}
+input:focus, textarea:focus { outline: none; border-color: var(--navy-light); }
+textarea { resize: vertical; line-height: 1.55; min-height: 76px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.span2 { grid-column: 1/-1; }
+
+/* CHECKBOX */
+.check-wrap { border-bottom: 1px solid var(--border); }
+.check-wrap:last-child { border-bottom: none; }
+.check-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; cursor: pointer; user-select: none; }
+.check-box { width: 24px; height: 24px; min-width: 24px; border-radius: 6px; border: 1.5px solid var(--border2); background: var(--surface2); display: flex; align-items: center; justify-content: center; transition: all .15s; margin-top: 1px; }
+.check-box.on { background: var(--navy); border-color: var(--navy); }
+.check-mark { display: none; width: 13px; height: 10px; }
+.check-box.on .check-mark { display: block; }
+.check-text { font-size: 14px; color: var(--text); line-height: 1.45; }
+
+/* PILLS */
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.pill {
+  padding: 7px 14px; border-radius: 30px; border: 1.5px solid var(--border2);
+  background: var(--surface2); color: var(--text2); font-size: 13px;
+  font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer;
+  transition: all .15s; user-select: none;
+}
+.pill:active { transform: scale(.96); }
+.pill.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+.pill.green { background: var(--green); color: #fff; border-color: var(--green); }
+.pill.red { background: var(--red); color: #fff; border-color: var(--red); }
+.pill.gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+
+/* SKU CARDS */
+.group-label { padding: 7px 10px; border-radius: var(--radius-sm); margin-bottom: 10px; font-size: 13px; font-weight: 600; }
+.group-navy { background: #EDF2FA; color: var(--navy); border-left: 3px solid var(--navy); }
+.group-gold { background: #FDF6EC; color: #7A5210; border-left: 3px solid var(--gold); }
+.sku-card { background: var(--surface2); border-radius: var(--radius-sm); padding: 11px 12px; margin-bottom: 8px; border: 1px solid var(--border); }
+.sku-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 10px; }
+.sku-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.sku-col label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); margin-bottom: 4px; font-weight: 600; }
+.sku-num { width: 64px !important; text-align: center; padding: 7px 8px !important; font-size: 14px !important; }
+.sku-mini { padding: 6px 11px !important; font-size: 12px !important; }
+
+/* NOTES SECTION */
+.notes-cat-header { padding: 8px 11px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
+.notes-q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 13px; margin-bottom: 10px; }
+.notes-q-text { font-size: 13px; color: var(--text); line-height: 1.45; margin-bottom: 9px; }
+.notes-intro { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px 13px; margin-bottom: 14px; font-size: 12px; color: var(--text2); line-height: 1.55; }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+/* PHOTO */
+.photo-list { margin-top: 8px; }
+.photo-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text2); }
+.photo-item:last-child { border-bottom: none; }
+.photo-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+.photo-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.photo-del { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 18px; padding: 2px 6px; flex-shrink: 0; }
+
+/* BUTTONS */
+.btn { width: 100%; padding: 15px; border-radius: var(--radius); border: none; font-size: 15px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all .2s; }
+.btn:active { transform: scale(.98); }
+.btn-navy { background: var(--navy); color: #fff; }
+.btn-navy:active { background: var(--navy-light); }
+.btn-gold { background: var(--gold); color: #fff; }
+.btn-gold:active { background: var(--gold-light); color: var(--text); }
+.btn-outline { background: var(--surface); color: var(--text2); border: 1.5px solid var(--border2); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row .btn { flex: 1; }
+
+/* SHEETS SETUP */
+.setup-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 10px; font-size: 12px; color: var(--text2); line-height: 1.7; }
+.setup-card strong { color: var(--text); }
+.status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; margin-top: 8px; }
+.status-ok { background: var(--green-bg); color: var(--green); }
+.status-err { background: var(--red-bg); color: var(--red); }
+
+/* FOOTER NOTE */
+.footer-note { text-align: center; font-size: 11px; color: var(--text3); margin-top: 10px; font-style: italic; }
+
+input[type="file"] { font-size: 13px; padding: 8px 10px; color: var(--text2); }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-eyebrow">Suntory · Field Rep</div>
+  <div class="header-title">Store Visit Report</div>
+  <div class="header-store" id="hdr-store"></div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="progress-label" id="prog-label">0 / 8</div>
+  </div>
+</div>
+
+<div class="body" id="app-body"></div>
+
+<script>
+const NEG196 = [
+  "-196 Grapefruit Vodka Soda Can","-196 Grapefruit Vodka Soda Tall Can",
+  "-196 Lemon Vodka Soda Can","-196 Lemon Vodka Soda Tall Can",
+  "-196 Peach Vodka Soda Can","-196 Peach Vodka Soda Tall Can",
+  "-196 Strawberry Vodka Soda Can","-196 Strawberry Vodka Soda Tall Can",
+  "-196 Vodka Soda Variety 12 Pack","-196 Vodka Soda Variety 8 Pack"
+];
+const CC = [
+  "CC Cherry Smash Tall Can","CC Citrus Smash Tall Can","CC Citrus Smash Can",
+  "CC Ginger Ale Can","CC Ginger Ale Tall Can","CC Half And Half Can","CC The Club Pack Can"
+];
+const FACING_OPTS = ["Already Faced","Minor Required","Full Required"];
+const SHELF_OPTS = ["Eye-Level","Mid-Shelf","Bottom","Top"];
+const DELTA_OPTS = ["-","0","+"];
+
+const NOTES_QS = [
+  {id:"size",      cat:"Physical Layout & Space",       catColor:"#1B3A6B", catBg:"#EDF2FA",
+   q:"Store size & capacity — is there room for variety packs or case stacking?"},
+  {id:"shelf_cooler", cat:"Physical Layout & Space",    catColor:"#1B3A6B", catBg:"#EDF2FA",
+   q:"Shelf vs. cooler space — where is space available? (e.g. limited shelf but open cooler)"},
+  {id:"condition", cat:"Physical Layout & Space",       catColor:"#1B3A6B", catBg:"#EDF2FA",
+   q:"Store condition — clean and organized? Are fridge lights working?"},
+  {id:"display",   cat:"Merchandising & Competition",   catColor:"#7A5210", catBg:"#FDF6EC",
+   q:"Secondary display — where could a display stand fit? (near fridge, high-traffic zone?)"},
+  {id:"comp",      cat:"Merchandising & Competition",   catColor:"#7A5210", catBg:"#FDF6EC",
+   q:"Competitive presence — what products are filling the coolers right now? (White Claw, JP Wiser's, etc.)"},
+  {id:"shelf_ctx", cat:"Merchandising & Competition",   catColor:"#7A5210", catBg:"#FDF6EC",
+   q:"Shelf positioning context — any notes on eye-level vs. top shelf or facing effort needed?"},
+  {id:"sales",     cat:"Manager Feedback & Insights",   catColor:"#1A5C2A", catBg:"#EEF7EF",
+   q:"Sales performance — what does the manager say sells well here? Any top flavours?"},
+  {id:"openness",  cat:"Manager Feedback & Insights",   catColor:"#1A5C2A", catBg:"#EEF7EF",
+   q:"Openness to change — is the manager willing to rearrange displays for our products?"},
+  {id:"staff",     cat:"Manager Feedback & Insights",   catColor:"#1A5C2A", catBg:"#EEF7EF",
+   q:"Staff & foot traffic — were employees helpful? How was foot traffic during your visit?"},
+  {id:"shipments", cat:"Ordering & Logistics",          catColor:"#4A1A6B", catBg:"#F5EEF8",
+   q:'Recent shipments — ask: "Have you received any shipments of ours lately?" What did they say?'},
+  {id:"lto",       cat:"Ordering & Logistics",          catColor:"#4A1A6B", catBg:"#F5EEF8",
+   q:"LTO — which SKUs does this store NOT carry? Note them here to submit an LTO."},
+  {id:"order_day", cat:"Ordering & Logistics",          catColor:"#4A1A6B", catBg:"#F5EEF8",
+   q:"ConnectLiquor order day(s) — what day(s) of the week does this store place its order?"},
+  {id:"arrival_day",cat:"Ordering & Logistics",         catColor:"#4A1A6B", catBg:"#F5EEF8",
+   q:"ConnectLiquor arrival day(s) — what day(s) of the week does the order arrive?"},
+];
+
+function initSku(list){ const o={}; list.forEach(s=>{o[s]={present:null,facings:"",cooler:null}}); return o; }
+function todayStr(){ return new Date().toISOString().split("T")[0]; }
+function esc(s){ if(s==null)return""; return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+let form = {
+  storeName:"", address:"", date:todayStr(), repName:"",
+  managerName:"", storeType:"", checkIn:"", checkOut:"",
+  s1:{app:false, handshake:false},
+  neg196: initSku(NEG196), cc: initSku(CC),
+  adj196:"", adjCC:"",
+  metrics:{facingStatus:null,shelfPos:null,newPOD:null,facingDelta:null,facingsMaintained:null},
+  s4:{restocked:false,posDistributed:false,managerRecap:false},
+  accomplishments:"",
+  notes:{},
+  sheetsUrl:"",
+};
+NOTES_QS.forEach(q=>{ form.notes[q.id]=""; });
+
+let openSec = "info";
+let photoFiles = [];
+let submitStatus = {state:null,msg:""};
+let copyState = false;
+
+// ── state helpers ──────────────────────────────────────────
+function setV(path, val){
+  const keys=path.split("."); let o=form;
+  for(let i=0;i<keys.length-1;i++) o=o[keys[i]];
+  const k=keys[keys.length-1];
+  if(val==="__toggle") o[k]=!o[k];
+  else if(val==="__null") o[k]=null;
+  else o[k]=val;
+  if(path==="storeName"){
+    document.getElementById("hdr-store").textContent = val ? "📍 "+val : "";
+  }
+  updateProgress();
+  renderSection(openSec);
+}
+function setSku(g,sku,f,v){ form[g][sku][f]=v; renderSection(openSec); }
+function setNote(id){ return function(){ form.notes[id]=this.value; }; }
+function setField(path){ return function(){ setV(path,this.value); }; }
+
+function updateProgress(){
+  const fields=[form.storeName,form.address,form.date,form.repName,form.managerName,form.storeType,form.checkIn,form.checkOut];
+  const n=fields.filter(Boolean).length;
+  const pct=Math.round(n/fields.length*100);
+  const fill=document.getElementById("prog-fill");
+  const lbl=document.getElementById("prog-label");
+  if(fill) fill.style.width=pct+"%";
+  if(lbl) lbl.textContent=n+" / "+fields.length;
+}
+
+// ── report builder ──────────────────────────────────────────
+function buildNotesParas(){
+  const cats={};
+  NOTES_QS.forEach(q=>{
+    if(!cats[q.cat]) cats[q.cat]=[];
+    if((form.notes[q.id]||"").trim()) cats[q.cat].push(form.notes[q.id].trim());
+  });
+  return Object.entries(cats)
+    .map(([cat,ans])=>ans.length ? cat+": "+ans.join(". ")+"." : "")
+    .filter(Boolean).join("\n\n") || "—";
+}
+
+function formatReport(){
+  const f=form;
+  const yn=v=>v===true?"✅ Yes":v===false?"❌ No":"—";
+  const skuLines=(g,skus)=>skus.map(s=>{
+    const v=f[g][s];
+    if(v.present===false) return null;
+    if(v.present===null&&!v.facings&&v.cooler===null) return null;
+    return "  • "+s+"\n    Present: "+yn(v.present)+"  |  Facings: "+(v.facings||"—")+"  |  Cooler: "+yn(v.cooler);
+  }).filter(Boolean).join("\n");
+  return [
+"━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+"🏪 STORE VISIT REPORT — Suntory",
+"━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+"",
+"📋 STORE INFO",
+"Store: "+(f.storeName||"—"),
+"Address: "+(f.address||"—"),
+"Date: "+(f.date||"—"),
+"Rep: "+(f.repName||"—"),
+"Manager: "+(f.managerName||"—"),
+"Store Type: "+(f.storeType||"—"),
+"Check-In: "+(f.checkIn||"—")+"  |  Check-Out: "+(f.checkOut||"—"),
+"",
+"──────────────────────────",
+"✅ STEP 1 — ARRIVAL",
+"App Check-In: "+(f.s1.app?"✅ Done":"❌ Pending"),
+"Manager Handshake: "+(f.s1.handshake?"✅ Done":"❌ Pending"),
+"",
+"──────────────────────────",
+"📦 STEP 2 — SKU AUDIT",
+"",
+"▸ -196 Vodka Soda",
+skuLines("neg196",NEG196)||"  (None present)",
+"  Competitive Adjacency: "+(f.adj196||"—"),
+"",
+"▸ Canadian Club RTD",
+skuLines("cc",CC)||"  (None present)",
+"  Competitive Adjacency: "+(f.adjCC||"—"),
+"",
+"──────────────────────────",
+"📊 STEP 3 — DISTRIBUTION METRICS",
+"Facing Status: "+(f.metrics.facingStatus||"—"),
+"Shelf Position: "+(f.metrics.shelfPos||"—"),
+"New POD: "+(f.metrics.newPOD!==null?(f.metrics.newPOD?"Yes":"No"):"—"),
+"Facings vs Last Visit: "+(f.metrics.facingDelta||"—"),
+"Facings Maintained 1+ Mo: "+(f.metrics.facingsMaintained!==null?(f.metrics.facingsMaintained?"Yes":"No"):"—"),
+"",
+"──────────────────────────",
+"🛒 STEP 4 — MERCHANDISING",
+"Restocked Shelves: "+(f.s4.restocked?"✅":"❌"),
+"POS/Sell Sheets Distributed: "+(f.s4.posDistributed?"✅":"❌"),
+"Manager Recap Done: "+(f.s4.managerRecap?"✅":"❌"),
+"",
+"──────────────────────────",
+"🏆 ACCOMPLISHMENTS",
+f.accomplishments||"—",
+"",
+"──────────────────────────",
+"📝 NOTES / ISSUES",
+buildNotesParas(),
+"",
+"━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  ].join("\n");
+}
+
+// ── actions ──────────────────────────────────────────
+function handleCopy(){
+  const text=formatReport();
+  const btn=document.getElementById("btn-copy");
+  const copy=()=>{
+    if(btn){ btn.textContent="✅ Copied!"; btn.classList.add("btn-green"); btn.classList.remove("btn-navy");
+      setTimeout(()=>{ btn.textContent="📋 Copy Report"; btn.classList.remove("btn-green"); btn.classList.add("btn-navy"); },2500); }
+  };
+  if(navigator.clipboard){ navigator.clipboard.writeText(text).then(copy).catch(()=>{ fallbackCopy(text); copy(); }); }
+  else { fallbackCopy(text); copy(); }
+}
+function fallbackCopy(text){
+  const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+}
+
+async function handleSheets(){
+  const url=form.sheetsUrl.trim();
+  if(!url){ alert("Paste your Google Sheets Web App URL first."); return; }
+  const btn=document.getElementById("btn-sheets");
+  if(btn){ btn.textContent="Submitting…"; btn.disabled=true; }
+  const f=form;
+  const skuFlat=(g,skus)=>{
+    const o={}; skus.forEach(s=>{ const v=f[g][s]; o[s+"_present"]=v.present; o[s+"_facings"]=v.facings; o[s+"_cooler"]=v.cooler; });
+    return o;
+  };
+  const payload={
+    storeName:f.storeName, address:f.address, date:f.date, repName:f.repName,
+    managerName:f.managerName, storeType:f.storeType, checkIn:f.checkIn, checkOut:f.checkOut,
+    appCheckedIn:f.s1.app, handshakeDone:f.s1.handshake,
+    ...skuFlat("neg196",NEG196), ...skuFlat("cc",CC),
+    adj196:f.adj196, adjCC:f.adjCC,
+    facingStatus:f.metrics.facingStatus, shelfPos:f.metrics.shelfPos,
+    newPOD:f.metrics.newPOD, facingDelta:f.metrics.facingDelta, facingsMaintained:f.metrics.facingsMaintained,
+    restocked:f.s4.restocked, posDistributed:f.s4.posDistributed, managerRecap:f.s4.managerRecap,
+    accomplishments:f.accomplishments,
+    notesFormatted:buildNotesParas(),
+    ...Object.fromEntries(NOTES_QS.map(q=>["note_"+q.id, f.notes[q.id]||""]))
+  };
+  try{
+    await fetch(url,{method:"POST",mode:"no-cors",body:JSON.stringify(payload),headers:{"Content-Type":"application/json"}});
+    submitStatus={state:"ok",msg:"Submitted to Google Sheets ✅"};
+  } catch(e){
+    submitStatus={state:"err",msg:"Error: "+e.message};
+  }
+  if(btn){ btn.textContent="📊 Submit to Sheets"; btn.disabled=false; }
+  renderSection("submit");
+}
+
+function handleReset(){
+  if(!confirm("Start a new visit? This clears all fields.")) return;
+  const savedUrl=form.sheetsUrl;
+  form={ storeName:"",address:"",date:todayStr(),repName:"",managerName:"",storeType:"",checkIn:"",checkOut:"",
+    s1:{app:false,handshake:false}, neg196:initSku(NEG196), cc:initSku(CC),
+    adj196:"",adjCC:"",
+    metrics:{facingStatus:null,shelfPos:null,newPOD:null,facingDelta:null,facingsMaintained:null},
+    s4:{restocked:false,posDistributed:false,managerRecap:false},
+    accomplishments:"", notes:{}, sheetsUrl:savedUrl };
+  NOTES_QS.forEach(q=>{ form.notes[q.id]=""; });
+  photoFiles=[]; submitStatus={state:null,msg:""}; openSec="info";
+  document.getElementById("hdr-store").textContent="";
+  renderAll(); updateProgress();
+}
+
+function getScript(){
+  const skuCols=[];
+  NEG196.forEach(s=>{ skuCols.push(`"${s} Present"`,`"${s} Facings"`,`"${s} Cooler"`); });
+  CC.forEach(s=>{ skuCols.push(`"${s} Present"`,`"${s} Facings"`,`"${s} Cooler"`); });
+  const noteCols=NOTES_QS.map(q=>`"Note: ${q.id}"`).join(",");
+  const script=`function doPost(e) {
+  try {
+    const d = JSON.parse(e.postData.contents);
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["Timestamp","Store","Address","Date","Rep","Manager","Store Type",
+        "Check-In","Check-Out","App Checked In","Handshake",
+        ${skuCols.join(",")},
+        "-196 Adj","CC Adj","Facing Status","Shelf Pos","New POD","Facing Delta","Facings Maintained",
+        "Restocked","POS Distributed","Manager Recap","Accomplishments","Notes (Formatted)",
+        ${noteCols}]);
+    }
+    const neg196 = ${JSON.stringify(NEG196)};
+    const cc = ${JSON.stringify(CC)};
+    const skuVals = (skus, field) => skus.map(s => d[s+"_"+field] ?? "");
+    const row = [
+      new Date(), d.storeName, d.address, d.date, d.repName,
+      d.managerName, d.storeType, d.checkIn, d.checkOut,
+      d.appCheckedIn, d.handshakeDone,
+      ...skuVals(neg196,"present"),...skuVals(neg196,"facings"),...skuVals(neg196,"cooler"),
+      ...skuVals(cc,"present"),...skuVals(cc,"facings"),...skuVals(cc,"cooler"),
+      d.adj196, d.adjCC, d.facingStatus, d.shelfPos, d.newPOD, d.facingDelta, d.facingsMaintained,
+      d.restocked, d.posDistributed, d.managerRecap, d.accomplishments, d.notesFormatted,
+      ${NOTES_QS.map(q=>`d.note_${q.id}`).join(",")}
+    ];
+    sheet.appendRow(row);
+    return ContentService.createTextOutput(JSON.stringify({status:"ok"}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({status:"error",message:err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+  fallbackCopy(script);
+  alert("✅ Apps Script code copied!\n\nNow:\n1. Go to sheets.google.com → new sheet\n2. Extensions → Apps Script\n3. Paste the code\n4. Deploy → New Deployment → Web App\n5. Set access to 'Anyone' → Deploy\n6. Copy the URL back into this app");
+}
+
+function addPhotos(input){
+  Array.from(input.files).forEach(f=>photoFiles.push(f));
+  renderSection("photos");
+}
+function removePhoto(i){ photoFiles.splice(i,1); renderSection("photos"); }
+
+// ── render helpers ──────────────────────────────────────────
+function mkCheck(checked, path, label){
+  return `<div class="check-wrap"><label class="check-item" onclick="setV('${path}','__toggle')">
+    <div class="check-box${checked?" on":""}">
+      <svg class="check-mark" viewBox="0 0 13 10" fill="none"><polyline points="1,5 5,9 12,1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="check-text">${label}</span>
+  </label></div>`;
+}
+
+function mkPills(opts, current, path, colorClass){
+  colorClass=colorClass||"navy";
+  return `<div class="pills">${opts.map(o=>{
+    const active=current===o;
+    const toggleVal=active?"__null":o;
+    return `<button class="pill${active?" "+colorClass:""}" onclick="setV('${path}','${toggleVal}')">${esc(o)}</button>`;
+  }).join("")}</div>`;
+}
+
+function mkYN(val, path){
+  return `<div class="pills">
+    <button class="pill${val===true?" green":""}" onclick="setV('${path}',${val===true?"'__null'":"true"})">Yes</button>
+    <button class="pill${val===false?" red":""}" onclick="setV('${path}',${val===false?"'__null'":"false"})">No</button>
+  </div>`;
+}
+
+function mkSkuSection(groupKey, skus, label, gold){
+  let h=`<div class="group-label ${gold?"group-gold":"group-navy"}">${label}</div>`;
+  skus.forEach(sku=>{
+    const v=form[groupKey][sku];
+    h+=`<div class="sku-card">
+      <div class="sku-name">${esc(sku)}</div>
+      <div class="sku-controls">
+        <div class="sku-col"><label>Present?</label>
+          <div class="pills">
+            <button class="pill sku-mini${v.present===true?" green":""}" onclick="setSku('${groupKey}','${esc(sku)}','present',${v.present===true?'null':'true'})">Yes</button>
+            <button class="pill sku-mini${v.present===false?" red":""}" onclick="setSku('${groupKey}','${esc(sku)}','present',${v.present===false?'null':'false'})">No</button>
+          </div>
+        </div>
+        <div class="sku-col"><label>Facings</label>
+          <input class="sku-num" type="number" min="0" max="99" value="${esc(v.facings)}" placeholder="0"
+            oninput="form['${groupKey}']['${esc(sku)}']['facings']=this.value" />
+        </div>
+        <div class="sku-col"><label>Cooler?</label>
+          <div class="pills">
+            <button class="pill sku-mini${v.cooler===true?" green":""}" onclick="setSku('${groupKey}','${esc(sku)}','cooler',${v.cooler===true?'null':'true'})">Y</button>
+            <button class="pill sku-mini${v.cooler===false?" red":""}" onclick="setSku('${groupKey}','${esc(sku)}','cooler',${v.cooler===false?'null':'false'})">N</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+  return h;
+}
+
+function mkNotesSection(){
+  let lastCat="";
+  let h=`<div class="notes-intro">💡 Answer each question in your own words — they'll automatically be combined into one clean paragraph per category when you copy your report.</div>`;
+  NOTES_QS.forEach(q=>{
+    if(q.cat!==lastCat){
+      h+=`<div class="notes-cat-header" style="border-left:3px solid ${q.catColor};background:${q.catBg};color:${q.catColor}">${q.cat}</div>`;
+      lastCat=q.cat;
+    }
+    h+=`<div class="notes-q-card">
+      <div class="notes-q-text">${esc(q.q)}</div>
+      <textarea rows="2" placeholder="Your observation…" id="note_${q.id}" oninput="form.notes['${q.id}']=this.value">${esc(form.notes[q.id]||"")}</textarea>
+    </div>`;
+  });
+  return h;
+}
+
+function mkPhotosSection(){
+  let photos="";
+  photoFiles.forEach((f,i)=>{
+    const url=URL.createObjectURL(f);
+    photos+=`<div class="photo-item">
+      <img src="${url}" class="photo-thumb" alt="">
+      <span class="photo-name">${esc(f.name)}</span>
+      <button class="photo-del" onclick="removePhoto(${i})">✕</button>
+    </div>`;
+  });
+  return `<div class="field">
+    <label class="field-label">Store Photos</label>
+    <div class="field-hint">Upload photos of the shelf, cooler, display stand, or any relevant area.</div>
+    <input type="file" accept="image/*" multiple onchange="addPhotos(this)" />
+    ${photoFiles.length?`<div class="photo-list">${photos}</div><div style="font-size:12px;color:var(--text3);margin-top:6px">${photoFiles.length} photo${photoFiles.length!==1?"s":""} selected</div>`:""}
+  </div>`;
+}
+
+function mkSubmitSection(){
+  return `<div class="field">
+    <label class="field-label">Google Sheets Web App URL</label>
+    <div class="field-hint">One-time setup: paste your Apps Script deployment URL here and it's saved.</div>
+    <input type="text" value="${esc(form.sheetsUrl)}" placeholder="https://script.google.com/macros/s/…/exec"
+      oninput="form.sheetsUrl=this.value" style="font-size:12px" />
+  </div>
+  ${submitStatus.state?`<div class="status-pill ${submitStatus.state==="ok"?"status-ok":"status-err"}">${esc(submitStatus.msg)}</div>`:""}
+  <div class="setup-card">
+    <strong>One-time Google Sheets setup:</strong><br>
+    1. Go to <strong>sheets.google.com</strong> → create a new sheet<br>
+    2. Click <strong>Extensions → Apps Script</strong><br>
+    3. Tap <strong>"Get Script"</strong> below — it copies to your clipboard<br>
+    4. Paste into Apps Script editor → <strong>Save</strong><br>
+    5. Click <strong>Deploy → New Deployment → Web App</strong><br>
+    6. Set "Who has access" → <strong>Anyone</strong> → Deploy<br>
+    7. Copy the Web App URL and paste it above
+  </div>
+  <button class="btn btn-outline" style="margin-top:8px;font-size:13px" onclick="getScript()">📄 Get Apps Script Code</button>
+  <div class="divider"></div>
+  <div class="btn-row">
+    <button id="btn-copy" class="btn btn-navy" style="flex:2" onclick="handleCopy()">📋 Copy Report</button>
+    <button class="btn btn-outline" style="flex:1" onclick="handleReset()">🔄 New Visit</button>
+  </div>
+  <button id="btn-sheets" class="btn btn-gold" style="margin-top:8px" onclick="handleSheets()">📊 Submit to Google Sheets</button>
+  <div class="footer-note">Copy → paste into Notes, email, or Slack.<br>Submit to Sheets to log permanently.</div>`;
+}
+
+// ── section config ──────────────────────────────────────────
+const SECTIONS = [
+  { id:"info", icon:"🏪", label:"Store Info", render:()=>`
+    <div class="grid2">
+      <div class="span2"><div class="field"><label class="field-label">Store Name</label><input type="text" value="${esc(form.storeName)}" placeholder="e.g. Circle K Kingsway" oninput="setV('storeName',this.value)"></div></div>
+      <div class="span2"><div class="field"><label class="field-label">Address</label><input type="text" value="${esc(form.address)}" placeholder="e.g. 1234 Main St NW" oninput="setV('address',this.value)"></div></div>
+      <div><div class="field"><label class="field-label">Date</label><input type="date" value="${esc(form.date)}" oninput="setV('date',this.value)"></div></div>
+      <div><div class="field"><label class="field-label">Rep Name</label><input type="text" value="${esc(form.repName)}" placeholder="Your name" oninput="setV('repName',this.value)"></div></div>
+      <div><div class="field"><label class="field-label">Manager Name</label><input type="text" value="${esc(form.managerName)}" placeholder="Manager's name" oninput="setV('managerName',this.value)"></div></div>
+      <div><div class="field"><label class="field-label">Store Type</label><input type="text" value="${esc(form.storeType)}" placeholder="e.g. Convenience" oninput="setV('storeType',this.value)"></div></div>
+      <div><div class="field"><label class="field-label">Check-In</label><input type="time" value="${esc(form.checkIn)}" oninput="setV('checkIn',this.value)"></div></div>
+      <div><div class="field"><label class="field-label">Check-Out</label><input type="time" value="${esc(form.checkOut)}" oninput="setV('checkOut',this.value)"></div></div>
+    </div>` },
+  { id:"step1", icon:"✅", label:"Step 1 · Arrival", render:()=>
+    mkCheck(form.s1.app,"s1.app","Check in via the Embr/Knack app immediately upon arrival to begin tracking your visit duration.")+
+    mkCheck(form.s1.handshake,"s1.handshake","Find the Store Manager — introduce yourself, build rapport, and explain why you are visiting today.") },
+  { id:"step2", icon:"📦", label:"Step 2 · SKU Audit", render:()=>
+    mkSkuSection("neg196",NEG196,"-196 Vodka Soda",false)+
+    `<div class="field" style="margin-top:4px"><label class="field-label">-196 Competitive Adjacency</label><input type="text" value="${esc(form.adj196)}" placeholder="e.g. White Claw, JP Wisers…" oninput="setV('adj196',this.value)"></div>
+    <div class="divider"></div>`+
+    mkSkuSection("cc",CC,"Canadian Club RTD",true)+
+    `<div class="field" style="margin-top:4px"><label class="field-label">CC Competitive Adjacency</label><input type="text" value="${esc(form.adjCC)}" placeholder="e.g. Mikes Hard, Twisted Tea…" oninput="setV('adjCC',this.value)"></div>` },
+  { id:"step3", icon:"📊", label:"Step 3 · Metrics", render:()=>`
+    <div class="field"><label class="field-label">Overall Facing Status</label>${mkPills(FACING_OPTS,form.metrics.facingStatus,"metrics.facingStatus")}</div>
+    <div class="field"><label class="field-label">Overall Shelf Position</label>${mkPills(SHELF_OPTS,form.metrics.shelfPos,"metrics.shelfPos")}</div>
+    <div class="field"><label class="field-label">New Point of Distribution?</label>${mkYN(form.metrics.newPOD,"metrics.newPOD")}</div>
+    <div class="field"><label class="field-label">Incremental Facings vs Last Visit</label>${mkPills(DELTA_OPTS,form.metrics.facingDelta,"metrics.facingDelta")}</div>
+    <div class="field"><label class="field-label">Facings Maintained 1+ Months?</label>${mkYN(form.metrics.facingsMaintained,"metrics.facingsMaintained")}</div>` },
+  { id:"step4", icon:"🛒", label:"Step 4 · Wrap-Up", render:()=>
+    mkCheck(form.s4.restocked,"s4.restocked","Restock inventory and backfill shelves as needed.")+
+    mkCheck(form.s4.posDistributed,"s4.posDistributed","Distribute Sell Sheets and POS materials at this stop (AB region — every visit).")+
+    mkCheck(form.s4.managerRecap,"s4.managerRecap","Inform the manager of the specific improvements made to their section before leaving.") },
+  { id:"accomplishments", icon:"🏆", label:"Accomplishments", render:()=>`
+    <div class="field">
+      <div class="field-hint">Key conversations, samples given, relationships built, orders discussed.</div>
+      <textarea rows="5" placeholder="e.g. Spoke with John (owner), shared -196 and CC Ginger Ale samples, left sell sheets — he was very impressed and wants to place an order next week…" oninput="setV('accomplishments',this.value)">${esc(form.accomplishments)}</textarea>
+    </div>` },
+  { id:"notes", icon:"📝", label:"Notes / Issues", render: mkNotesSection },
+  { id:"photos", icon:"📸", label:"Store Photos", render: mkPhotosSection },
+  { id:"submit", icon:"🚀", label:"Submit & Copy Report", render: mkSubmitSection },
+];
+
+function toggleSec(id){ openSec = openSec===id ? null : id; renderAll(); }
+
+function renderSection(id){
+  const el=document.getElementById("secbody_"+id);
+  if(!el) return;
+  const sec=SECTIONS.find(s=>s.id===id);
+  if(sec) el.innerHTML=sec.render();
+}
+
+function renderAll(){
+  const body=document.getElementById("app-body");
+  body.innerHTML=SECTIONS.map(sec=>{
+    const open=openSec===sec.id;
+    return `<div class="section" id="sec_${sec.id}">
+      <button class="sec-btn${open?" open":""}" onclick="toggleSec('${sec.id}')">
+        <span class="sec-icon">${sec.icon}</span>
+        <span class="sec-label">${sec.label}</span>
+        <span class="sec-caret">▼</span>
+      </button>
+      ${open?`<div class="sec-body" id="secbody_${sec.id}">${sec.render()}</div>`:""}
+    </div>`;
+  }).join("");
+}
+
+renderAll();
+updateProgress();
+</script>
+</body>
+</html>
